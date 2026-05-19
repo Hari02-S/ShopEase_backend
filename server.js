@@ -19,7 +19,7 @@ app.use(express.json())
 const authRoutes = require('./routes/auth')
 const productRoutes = require('./routes/products')
 const orderRoutes = require('./routes/orders')
-const chatRoutes = require('./routes/chat')   // ✅ CHAT ADDED
+const chatRoutes = require('./routes/chat')
 
 /* =========================
    ROUTES USE
@@ -27,19 +27,13 @@ const chatRoutes = require('./routes/chat')   // ✅ CHAT ADDED
 app.use('/api/auth', authRoutes)
 app.use('/api/products', productRoutes)
 app.use('/api/orders', orderRoutes)
-app.use('/api/chat', chatRoutes)  // ✅ CHAT ROUTE CONNECTED
+app.use('/api/chat', chatRoutes)
 
 /* =========================
    MONGODB CONNECTION
 ========================= */
 mongoose.connect(process.env.MONGO_URI)
 .then(() => console.log('MongoDB Connected'))
-
-/* =========================
-   RAZORPAY KEYS (FUTURE USE)
-========================= */
-const RAZORPAY_KEY = process.env.RAZORPAY_KEY
-const RAZORPAY_SECRET = process.env.RAZORPAY_SECRET
 
 /* =========================
    TEST ROUTE
@@ -49,7 +43,7 @@ app.get('/', (req, res) => {
 })
 
 /* =========================
-   SOCKET.IO SETUP (LIVE TRACKING)
+   SOCKET.IO SETUP
 ========================= */
 
 const server = http.createServer(app)
@@ -63,12 +57,10 @@ const io = new Server(server, {
 io.on('connection', (socket) => {
   console.log('User connected:', socket.id)
 
-  // join order room
   socket.on('join_order', (orderId) => {
     socket.join(orderId)
   })
 
-  // live location update
   socket.on('location_update', (data) => {
     io.to(data.orderId).emit('live_location', data)
   })
