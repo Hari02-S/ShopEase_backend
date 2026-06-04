@@ -4,6 +4,7 @@ const cors = require('cors')
 const dotenv = require('dotenv')
 const http = require('http')
 const { Server } = require('socket.io')
+const errorHandler = require('./middleware/errorHandler')
 
 dotenv.config()
 
@@ -28,6 +29,9 @@ app.use('/api/auth', authRoutes)
 app.use('/api/products', productRoutes)
 app.use('/api/orders', orderRoutes)
 app.use('/api/chat', chatRoutes)
+
+// centralized error handler (must be after routes)
+app.use(errorHandler)
 
 /* =========================
    MONGODB CONNECTION
