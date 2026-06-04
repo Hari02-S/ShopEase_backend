@@ -11,18 +11,12 @@ const transporter = nodemailer.createTransport({
 
 // function to send email
 const sendEmail = async (to, subject, text) => {
-  try {
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to,
-      subject,
-      text
-    })
-
-    console.log("✅ Email sent successfully")
-  } catch (error) {
-    console.log("❌ Email error:", error)
-  }
+  await transporter.sendMail({
+    from: process.env.EMAIL_USER,
+    to,
+    subject,
+    text
+  })
 }
 
 module.exports = sendEmail

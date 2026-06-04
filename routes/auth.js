@@ -10,6 +10,15 @@ router.post('/register', async (req, res) => {
   try {
     const { name, email, password } = req.body
 
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: "Name, email, and password are required" })
+    }
+
+    const existingUser = await User.findOne({ email })
+    if (existingUser) {
+      return res.status(409).json({ error: "Email already registered" })
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10)
 
     const user = new User({
@@ -23,7 +32,8 @@ router.post('/register', async (req, res) => {
     res.json({ message: "User registered successfully" })
 
   } catch (err) {
-    res.status(500).json(err)
+    console.error('Register error:', err.message)
+    res.status(500).json({ error: "Registration failed" })
   }
 })
 
@@ -32,16 +42,20 @@ router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body
 
+    if (!email || !password) {
+      return res.status(400).json({ error: "Email and password are required" })
+    }
+
     const user = await User.findOne({ email })
 
     if (!user) {
-      return res.status(400).json({ message: "User not found" })
+      return res.status(400).json({ error: "User not found" })
     }
 
     const isMatch = await bcrypt.compare(password, user.password)
 
     if (!isMatch) {
-      return res.status(400).json({ message: "Invalid password" })
+      return res.status(400).json({ error: "Invalid password" })
     }
 
     const token = jwt.sign(
@@ -53,7 +67,8 @@ router.post('/login', async (req, res) => {
     res.json({ token, user })
 
   } catch (err) {
-    res.status(500).json(err)
+    console.error('Login error:', err.message)
+    res.status(500).json({ error: "Login failed" })
   }
 })
 

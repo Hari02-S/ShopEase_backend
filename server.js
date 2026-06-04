@@ -34,6 +34,10 @@ app.use('/api/chat', chatRoutes)
 ========================= */
 mongoose.connect(process.env.MONGO_URI)
 .then(() => console.log('MongoDB Connected'))
+.catch((err) => {
+  console.error('MongoDB connection error:', err.message)
+  process.exit(1)
+})
 
 /* =========================
    TEST ROUTE
@@ -68,6 +72,28 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => {
     console.log('User disconnected')
   })
+})
+
+/* =========================
+   GLOBAL ERROR HANDLER
+========================= */
+
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err.message)
+  res.status(500).json({ error: 'Internal server error' })
+})
+
+/* =========================
+   PROCESS ERROR HANDLERS
+========================= */
+
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled Rejection:', reason)
+})
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err.message)
+  process.exit(1)
 })
 
 /* =========================
