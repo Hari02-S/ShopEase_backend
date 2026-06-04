@@ -6,6 +6,10 @@ router.post('/', async (req, res) => {
   try {
     const { message } = req.body
 
+    if (!message || typeof message !== 'string') {
+      return res.status(400).json({ error: "Message is required and must be a string" })
+    }
+
     let reply = ""
 
     const msg = message.toLowerCase()

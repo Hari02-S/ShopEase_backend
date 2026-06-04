@@ -12,19 +12,27 @@ router.post('/place', async (req, res) => {
     const newOrder = new Order(req.body)
     await newOrder.save()
 
-    // 📧 SEND EMAIL AFTER ORDER
+    // 📧 SEND EMAIL AFTER ORDER (non-blocking — don't fail the order if email fails)
     if (req.body.email) {
-      await sendEmail(
-        req.body.email,
-        "Order Confirmed 🛒",
-        "Your order has been placed successfully!"
-      )
+      try {
+        await sendEmail(
+          req.body.email,
+          "Order Confirmed 🛒",
+          "Your order has been placed successfully!"
+        )
+      } catch (emailErr) {
+        console.error('Order confirmation email failed:', emailErr.message)
+      }
     }
 
     res.json({ message: "Order placed successfully" })
 
   } catch (err) {
-    res.status(500).json(err)
+    console.error('Place order error:', err.message)
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({ error: err.message })
+    }
+    res.status(500).json({ error: "Failed to place order" })
   }
 })
 
@@ -35,7 +43,8 @@ router.get('/', async (req, res) => {
     const orders = await Order.find()
     res.json(orders)
   } catch (err) {
-    res.status(500).json(err)
+    console.error('Get orders error:', err.message)
+    res.status(500).json({ error: "Failed to fetch orders" })
   }
 })
 
@@ -44,9 +53,16 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const order = await Order.findById(req.params.id)
+    if (!order) {
+      return res.status(404).json({ error: "Order not found" })
+    }
     res.json(order)
   } catch (err) {
-    res.status(500).json(err)
+    console.error('Get order error:', err.message)
+    if (err.name === 'CastError') {
+      return res.status(400).json({ error: "Invalid order ID" })
+    }
+    res.status(500).json({ error: "Failed to fetch order" })
   }
 })
 
