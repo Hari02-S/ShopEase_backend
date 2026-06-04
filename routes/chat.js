@@ -1,10 +1,13 @@
 const express = require('express')
 const router = express.Router()
 
-// 🤖 Simple AI Chat Logic
 router.post('/', async (req, res) => {
   try {
     const { message } = req.body
+
+    if (!message || typeof message !== 'string' || message.trim().length === 0) {
+      return res.status(400).json({ message: "Message is required" })
+    }
 
     let reply = ""
 

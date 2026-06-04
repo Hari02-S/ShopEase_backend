@@ -10,8 +10,13 @@ dotenv.config()
 const app = express()
 
 // middleware
-app.use(cors())
-app.use(express.json())
+const corsOptions = {
+  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}
+app.use(cors(corsOptions))
+app.use(express.json({ limit: '1mb' }))
 
 /* =========================
    ROUTES IMPORT
@@ -34,9 +39,10 @@ app.use('/api/chat', chatRoutes)
 ========================= */
 mongoose.connect(process.env.MONGO_URI)
 .then(() => console.log('MongoDB Connected'))
+.catch((err) => console.error('MongoDB connection error:', err.message))
 
 /* =========================
-   TEST ROUTE
+   HEALTH CHECK
 ========================= */
 app.get('/', (req, res) => {
   res.send('Backend Running')
@@ -50,13 +56,12 @@ const server = http.createServer(app)
 
 const io = new Server(server, {
   cors: {
-    origin: "*"
+    origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+    methods: ['GET', 'POST']
   }
 })
 
 io.on('connection', (socket) => {
-  console.log('User connected:', socket.id)
-
   socket.on('join_order', (orderId) => {
     socket.join(orderId)
   })
@@ -65,15 +70,14 @@ io.on('connection', (socket) => {
     io.to(data.orderId).emit('live_location', data)
   })
 
-  socket.on('disconnect', () => {
-    console.log('User disconnected')
-  })
+  socket.on('disconnect', () => {})
 })
 
 /* =========================
    START SERVER
 ========================= */
+const PORT = process.env.PORT || 5000
 
-server.listen(5000, () => {
-  console.log('Server Running with Socket.IO')
+server.listen(PORT, () => {
+  console.log(`Server Running on port ${PORT}`)
 })
